@@ -1,0 +1,60 @@
+# PROTECCIÓN DE LA ZONA ADMINISTRATIVA
+# Este archivo protege el directorio admin de accesos no autorizados
+
+# Denegar acceso a archivos sensibles
+<Files "*.php">
+    Order Allow,Deny
+    Allow from all
+</Files>
+
+<Files "*.sql">
+    Order Deny,Allow
+    Deny from all
+</Files>
+
+<Files "*.log">
+    Order Deny,Allow
+    Deny from all
+</Files>
+
+# Proteger archivos de configuración
+<Files "config.php">
+    Order Deny,Allow
+    Deny from all
+</Files>
+
+# Redirigir a login si no hay sesión válida
+RewriteEngine On
+
+# Permitir acceso directo a archivos específicos
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/vestitela/admin/login\.php$
+RewriteCond %{REQUEST_URI} !^/vestitela/admin/upload_image\.php$
+RewriteCond %{REQUEST_URI} !^/vestitela/admin/get_images\.php$
+RewriteCond %{REQUEST_URI} !^/vestitela/admin/delete_image\.php$
+RewriteCond %{REQUEST_URI} !^/vestitela/admin/test_session\.php$
+RewriteRule ^(.*)$ login.php [L]
+
+# Headers de seguridad
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Configuración de seguridad adicional
+<IfModule mod_rewrite.c>
+    # Bloquear acceso a archivos ocultos
+    RewriteCond %{SCRIPT_FILENAME} -d [OR]
+    RewriteCond %{SCRIPT_FILENAME} -f
+    RewriteRule "(^\.|/\.)" - [F]
+</IfModule>
+
+# Configuración de PHP
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value error_log ../logs/admin_errors.log
+</IfModule>
